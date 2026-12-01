@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>Техника на учёте</title>
+    </head>
+    <body>
+        <h1>Техника на учёте</h1>
+        <table border="1">
+            <tr>
+                <th>ID</th><th>Название</th><th>Количество</th><th>Тип</th>
+            </tr>
+            {% for e in data %}
+            <tr>
+                <td><a href="/equipments/{{ e.equipment_id }}">{{ e.equipment_id }}</a></td><td>{{ e.name }}</td><td>{{ e.quantity }}</td><td>{{ e.type }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+    </body>
+    <br>
+    <br>
+    <a href="/home">Вернуться на домашнюю страницу</a>
+</html>
