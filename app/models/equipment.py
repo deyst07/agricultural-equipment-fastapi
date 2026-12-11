@@ -1,15 +1,13 @@
-class Equipment:
-    def __init__(self, equipment_id: int, name: str, quantity: int, type: str):
-        self.equipment_id = equipment_id
-        self.name = name
-        self.quantity = quantity
-        self.type = type
+from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy import Integer, Date, Numeric, VARCHAR, ForeignKey
 
-    def get_id(self):
-        return self.equipment_id
+from database.database import Base
 
-sample_data = [
-    Equipment(1, "трактор", 100, "машина"),
-    Equipment(2, "косилка", 22, "обородувание"),
-    Equipment(3, "комбаин", 333, "машина"),
-]
+
+class Equipment(Base):
+    __tablename__ = "equipment"
+
+    equipment_id: Mapped[int] = mapped_column(Integer, primary_key = True)
+    inventory_number: Mapped[str] = mapped_column(VARCHAR(50))
+    model_id: Mapped[int] = mapped_column(Integer, ForeignKey("equipment_models.model_id"))
+    
