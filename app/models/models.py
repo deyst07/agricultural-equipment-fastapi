@@ -1,3 +1,4 @@
+# sqlacodegen postgresql+psycopg2://username:password@localhost:5432/agricultural_equipment_db --outfile app/models/models.py
 import datetime
 import decimal
 
@@ -18,6 +19,7 @@ from sqlalchemy import (
     UniqueConstraint,
     text,
 )
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 
@@ -37,6 +39,23 @@ class AssignmentStatuses(Base):
     name: Mapped[str] = mapped_column(String(50), nullable=False)
 
     work_assignments: Mapped[list['WorkAssignments']] = relationship('WorkAssignments', back_populates='status')
+
+
+class AuditLog(Base):
+    __tablename__ = 'audit_log'
+    __table_args__ = (
+        CheckConstraint("operation::text = ANY (ARRAY['INSERT'::character varying, 'UPDATE'::character varying, 'DELETE'::character varying]::text[])", name='ck_audit_log_operation'),
+        PrimaryKeyConstraint('audit_id', name='audit_log_pkey')
+    )
+
+    audit_id: Mapped[int] = mapped_column(Integer, Identity(start=1, increment=1, minvalue=1, maxvalue=2147483647, cycle=False, cache=1), primary_key=True, autoincrement=True)
+    table_name: Mapped[str] = mapped_column(String(100), nullable=False)
+    operation: Mapped[str] = mapped_column(String(10), nullable=False)
+    record_id: Mapped[str] = mapped_column(Text, nullable=False)
+    changed_at: Mapped[datetime.datetime] = mapped_column(DateTime, nullable=False, server_default=text('CURRENT_TIMESTAMP'))
+    changed_by: Mapped[str] = mapped_column(Text, nullable=False, server_default=text('CURRENT_USER'))
+    old_data: Mapped[object | None] = mapped_column(JSONB)
+    new_data: Mapped[object | None] = mapped_column(JSONB)
 
 
 class Employees(Base):

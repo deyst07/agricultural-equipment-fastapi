@@ -1,11 +1,55 @@
-<!DOCTYPE html>
-<html>
+{% extends "base.html" %}
+
+{% block content %}
     <head>
         <title>Техника {{ equipment.equipment_id }}</title>
     </head>
     <body>
-        <h1>Название: {{ equipment.name }}</h1>
-        <a>Тип: {{ equipment.type }}</a>
+        <h1>Инвентарный номер: {{ equipment.inventory_number }}</h1>
+
+        <p>Модель: {{ equipment.model.model_name }}</p>
+        <p>Статус: {{ equipment.status.name }}</p>
+        <p>Год производства: {{ equipment.year_of_manufacture }}</p>
+        <p>Дата приобретения: {{ equipment.acquisition_date }}</p>
+        <p>Моточасы: {{ equipment.engine_hours }}</p><br>
+
+        <h2>История рабочих заданий</h2>
+
+        {% if equipment.assignment %}
+            <table border="1">
+                <tr>
+                    <th>ID задания</th>
+                    <th>Поле</th>
+                    <th>Вид работ</th>
+                    <th>Сотрудник</th>
+                    <th>Статус</th>
+                    <th>План (начало — конец)</th>
+                    <th>Факт (начало — конец)</th>
+                </tr>
+                {% for task in equipment.assignment %}
+                <tr>
+                    <td>{{ task.assignment_id }}</td>
+                    <td>{{ task.field.name }}</td>
+                    <td>{{ task.work_type.name }}</td>
+                    <td>{{ task.employee.last_name }} {{ task.employee.first_name }}</td>
+                    <td>{{ task.status.name }}</td>
+                    <td>{{ task.planned_start }} — {{ task.planned_end }}</td>
+                    <td>
+                        {% if task.actual_start %}
+                            {{ task.actual_start }} — {{ task.actual_end or "в процессе" }}
+                        {% else %}
+                            Не начато
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </table>
+        {% else %}
+            <p>Для этой техники рабочих заданий пока нет.</p>
+        {% endif %}
+        <hr>
+            <span style="float: right">
+                <a href="/equipments">Вернуться назад к таблице</a>
+            </span>
     </body>
-    <a href="/equipments">Вернуться назад к таблице</a>
-</html>
+{% endblock %}

@@ -1,22 +1,66 @@
-<!DOCTYPE html>
-<html>
+{% extends "base.html" %}
+
+{% block content %}
     <head>
         <title>Техника на учёте</title>
     </head>
     <body>
         <h1>Техника на учёте</h1>
-        <table border="1">
-            <tr>
-                <th>ID</th><th>Название</th><th>Количество</th><th>Тип</th>
-            </tr>
-            {% for e in data %}
-            <tr>
-                <td><a href="/equipments/{{ e.equipment_id }}">{{ e.equipment_id }}</a></td><td>{{ e.name }}</td><td>{{ e.quantity }}</td><td>{{ e.type }}</td>
-            </tr>
-            {% endfor %}
-        </table>
+        <form method="get" action="/equipments">
+            <input
+                type="text"
+                name="search"
+                placeholder="Инвентарный номер (например, TR-001)"
+                value="{{ search }}"
+            >
+            <button type="submit">Найти</button>
+            {% if search %}
+                <a href="/equipments">Сбросить</a>
+            {% endif %}
+        </form>
+        <br>
+
+        {% if data %}
+            <table border="1">
+                <tr>
+                    <th>ID</th>
+                    <th>Ивентарный номер</th>
+                    <th>Название модели</th>
+                    <th>Текущий статус</th>
+                    <th>Год производства</th>
+                    <th>Дата приобретения</th>
+                    <th>Моточасы</th>
+                </tr>
+                {% for e in data %}
+                <tr>
+                    <td><a href="/equipments/{{ e.equipment_id }}">{{ e.equipment_id }}</a></td>
+                    <td>{{ e.inventory_number }}</td>
+                    <td>{{ e.model.model_name }}</td>
+                    <td>{{ e.status.name }}</td>
+                    <td>{{ e.year_of_manufacture }}</td>
+                    <td>{{ e.acquisition_date }}</td>
+                    <td>{{ e.engine_hours }}</td>
+                </tr>
+                {% endfor %}
+            </table>
+
+            <br>
+            <div class="pagination">
+                {% if page > 1 %}
+                    <a href="/equipments?page={{ page - 1 }}{% if search %}&search={{ search }}{% endif %}">← Назад</a>
+                {% endif %}
+
+                <span>Страница {{ page }} из {{ total_pages }}</span>
+
+                {% if page < total_pages %}
+                    <a href="/equipments?page={{ page + 1 }}{% if search %}&search={{ search }}{% endif %}">Вперед →</a>
+                {% endif %}
+            </div>
+        {% else %}
+            <p>По запросу "{{ search }}" ничего не найдено</p>
+        {% endif %}
+
+        <br>
+        <a href="/home">Вернуться на домашнюю страницу</a>
     </body>
-    <br>
-    <br>
-    <a href="/home">Вернуться на домашнюю страницу</a>
-</html>
+{% endblock %}
