@@ -1,0 +1,102 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-container">
+    <h1>Импорт данных</h1>
+
+    <section class="form-container">
+        <h2>Импорт записей о заправках</h2>
+
+        <p>Загрузите CSV-файл с информацией о заправках техники.</p>
+
+        <form
+            action="/imports/fuel-records"
+            method="post"
+            enctype="multipart/form-data"
+        >
+            <div class="form-group">
+                <label for="fuel-file">CSV-файл:</label>
+                <input
+                    type="file"
+                    id="fuel-file"
+                    name="file"
+                    accept=".csv"
+                    required
+                >
+            </div>
+
+            <button type="submit">Импортировать заправки</button>
+        </form>
+
+        {% if result_fuel %}
+            <h3>Результат импорта заправок</h3>
+
+            <p>Файл: {{ filename_fuel }}</p>
+            <p>Всего строк: {{ result_fuel.extracted }}</p>
+            <p>Загружено: {{ result_fuel.loaded }}</p>
+            <p>Пропущено: {{ result_fuel.rejected }}</p>
+
+            {% if result_fuel.errors %}
+                <h4>Ошибки:</h4>
+                <ul>
+                    {% for error in result_fuel.errors %}
+                        <li>
+                            Строка {{ error.row }}: {{ error.message }}
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p>Все записи успешно обработаны.</p>
+            {% endif %}
+        {% endif %}
+    </section>
+
+    <section class="form-container">
+        <h2>Импорт сельскохозяйственной техники</h2>
+
+        <p>Загрузите CSV-файл с информацией о технике.</p>
+
+        <form
+            action="/imports/equipment"
+            method="post"
+            enctype="multipart/form-data"
+        >
+            <div class="form-group">
+                <label for="equipment-file">CSV-файл:</label>
+                <input
+                    type="file"
+                    id="equipment-file"
+                    name="file"
+                    accept=".csv"
+                    required
+                >
+            </div>
+
+            <button type="submit">Импортировать технику</button>
+        </form>
+
+        {% if result_equipment %}
+            <h3>Результат импорта техники</h3>
+
+            <p>Файл: {{ filename_equipment }}</p>
+            <p>Всего строк: {{ result_equipment.extracted }}</p>
+            <p>Загружено: {{ result_equipment.loaded }}</p>
+            <p>Пропущено: {{ result_equipment.rejected }}</p>
+
+            {% if result_equipment.errors %}
+                <h4>Ошибки:</h4>
+                <ul>
+                    {% for error in result_equipment.errors %}
+                        <li>
+                            Строка {{ error.row }}: {{ error.message }}
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p>Все записи успешно обработаны.</p>
+            {% endif %}
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

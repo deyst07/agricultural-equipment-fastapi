@@ -93,6 +93,8 @@ def equipment_new(
             "statuses": statuses,
             "equipment": None,
             "action": "/equipments",
+            'form_data': {},
+            'errors': {},
         }
     )
 
@@ -101,7 +103,9 @@ def equipment_new(
     dependencies=[Depends(require_role("admin"))]
 )
 def equipment_create(
+    request: Request,
     db: DbSession,
+    user: Annotated[Users, Depends(get_required_user)],
     inventory_number: Annotated[str, Form()],
     model_id: Annotated[int, Form()],
     status_id: Annotated[int, Form()],
@@ -109,28 +113,64 @@ def equipment_create(
     acquisition_date: Annotated[date, Form()],
     engine_hours: Annotated[Decimal, Form()],
 ):
+    form_data = {
+        'inventory_number': inventory_number,
+        'model_id': model_id,
+        'status_id': status_id,
+        'year_of_manufacture': year_of_manufacture,
+        'acquisition_date': acquisition_date,
+        'engine_hours': engine_hours,
+    }
+
     try:
-        data = EquipmentData(
-            inventory_number=inventory_number,
-            model_id=model_id,
-            status_id=status_id,
-            year_of_manufacture=year_of_manufacture,
-            acquisition_date=acquisition_date,
-            engine_hours=engine_hours
-        )
+        data = EquipmentData(**form_data)
     except ValidationError as error:
-        raise HTTPException(
+        errors = {}
+
+        for item in error.errors():
+            field = item['loc'][0]
+            errors[field] = item['msg']
+
+        models, statuses = get_equipment_form_data(db)
+
+        return templates.TemplateResponse(
+            request=request,
+            name='equipment_form.html',
+            context={
+                'user': user,
+                'equipment': None,
+                'models': models,
+                'statuses':statuses,
+                'current_year': date.today().year,
+                'action': '/equipments',
+                'form_data': form_data,
+                'errors': errors,
+            },
             status_code=422,
-            detail=error.errors()
         )
 
     try:
         create_equipment(db, data)
     except ValueError as error:
-        raise HTTPException(
+        models, statuses = get_equipment_form_data(db)
+
+        return templates.TemplateResponse(
+            request=request,
+            name='equipment_form.html',
+            context={
+                'user': user,
+                'equipment': None,
+                'models': models,
+                'statuses':statuses,
+                'current_year': date.today().year,
+                'action': '/equipments',
+                'form_data': form_data,
+                'errors': {},
+                'general_error': str(error),
+            },
             status_code=400,
-            detail=str(error)
         )
+
 
     return RedirectResponse(
         url="/equipments",
@@ -167,6 +207,8 @@ def equipment_edit(
             "statuses": statuses,
             "equipment": equipment,
             "action": f"/equipments/{equipment_id}/edit",
+            'form_data': {},
+            'errors': {},
         }
     )
 
