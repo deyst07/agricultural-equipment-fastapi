@@ -1,15 +1,11 @@
 {% extends "base.html" %}
 
-{% block title %}
-    Ошибка {{ status_code }}
-{% endblock %}
+{% block title %}Ошибка {{ status_code }}{% endblock %}
 
 {% block content %}
-<div class="error-container">
+<div class="box narrow">
     <h1>Ошибка {{ status_code }}</h1>
-
-    <p>{{ detail }}</p>
-
-    <a href="/home">Вернуться на главную</a>
+    <div class="message error">{{ detail }}</div>
+    <a class="btn" href="/home">На главную</a>
 </div>
 {% endblock %}

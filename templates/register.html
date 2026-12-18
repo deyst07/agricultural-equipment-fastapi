@@ -1,12 +1,30 @@
-<form method="post" action="/api/register">
-    <label>Имя пользователя</label>
-    <input type="text" name="username" value="{{ username }}">
-        <a>От 3 до 30 символов: буквы, цифры, точка, дефис, подчёркивание</a> <br><br>
-    <label class="form-label">Пароль</label>
-    <input type="password" name="password">
-        <a>Не короче 6 символов</a> <br><br>
-    <label class="form-label">Повторите пароль</label>
-    <input type="password" name="password_repeat"><br><br>
-    <button type="submit">Создать аккаунт</button>
-</form>
-<a href="/login"><button type="submit">Перейти к Login</button></a>
+{% extends "base.html" %}
+
+{% block title %}Регистрация{% endblock %}
+
+{% block content %}
+<div class="box narrow">
+    <h1>Регистрация</h1>
+
+    {% if error %}
+        <div class="message error">{{ error }}</div>
+    {% endif %}
+
+    <form method="post" action="/api/register">
+        <label for="username">Имя пользователя (3–30 символов)</label>
+        <input type="text" id="username" name="username" minlength="3" maxlength="30" required value="{{ username }}">
+
+        <label for="password">Пароль (не короче 6 символов)</label>
+        <input type="password" id="password" name="password" minlength="6" maxlength="128" required>
+
+        <label for="password_repeat">Повторите пароль</label>
+        <input type="password" id="password_repeat" name="password_repeat" minlength="6" maxlength="128" required>
+
+        <div class="actions">
+            <button type="submit">Зарегистрироваться</button>
+        </div>
+    </form>
+
+    <p>Уже есть аккаунт? <a href="/login">Войти</a></p>
+</div>
+{% endblock %}

@@ -1,11 +1,30 @@
 {% extends "base.html" %}
 
+{% block title %}Главная{% endblock %}
+
 {% block content %}
-    <head>
-        <title>Учёт сельхоз техники</title>
-    </head>
-    <body>
-        <h1>Домашняя страница</h1>
-        <a href="/equipments">Техника</a>
-    </body>
+<h1>Учёт сельскохозяйственной техники</h1>
+<p>Здравствуйте, {{ user.username }}! Выберите раздел:</p>
+
+<div class="grid">
+    <div class="box">
+        <h2>Техника</h2>
+        <p>Список техники, карточки и история работ.</p>
+        <a class="btn" href="/equipments">Открыть</a>
+    </div>
+
+    <div class="box">
+        <h2>Заправки</h2>
+        <p>Журнал заправок с фильтрами.</p>
+        <a class="btn" href="/fuel-records">Открыть</a>
+    </div>
+
+    {% if user.role == "admin" %}
+    <div class="box">
+        <h2>Импорт</h2>
+        <p>Загрузка CSV-файлов с данными.</p>
+        <a class="btn" href="/imports">Открыть</a>
+    </div>
+    {% endif %}
+</div>
 {% endblock %}

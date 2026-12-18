@@ -16,7 +16,7 @@ SESSION_TTL = timedelta(days=7)
 USERNAME_PATTERN = re.compile(r"[\w.-]{3,30}")
 
 def find_user(db: Session, username: str):
-    return db.scalar(select(Users).where(Users.username == username.lower()))
+    return db.scalar(select(Users).where(Users.username == username))
 
 def hash_password(password: str):
     return hashlib.sha256(password.encode()).hexdigest()
@@ -56,7 +56,8 @@ def login_user(db: Session, response: Response, user: Users):
     response.set_cookie(
         key='session_id',
         value = session_id,
-        max_age=int(SESSION_TTL.total_seconds())
+        max_age=int(SESSION_TTL.total_seconds()),
+        httponly=True,
     )
     return session_id
 

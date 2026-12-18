@@ -113,7 +113,7 @@ def transform_equipment(rows, db: Session):
 
     for row_number, row in enumerate(rows, start=2):
         try:
-            inventory_number = row['inventory_number'].strip()
+            inventory_number = (row['inventory_number'] or '').strip()
 
             if not inventory_number:
                 raise ValueError("Инвентарный номер не может быть пустым.")
@@ -124,15 +124,6 @@ def transform_equipment(rows, db: Session):
             if inventory_number in seen_inventory_numbers:
                 raise ValueError(
                     f"Инвентарный номер {inventory_number} повторяется в CSV."
-                )
-
-            existing = db.query(Equipment).filter(
-                Equipment.inventory_number == inventory_number
-            ).first()
-
-            if existing:
-                raise ValueError(
-                    f"Техника с инвентарным номером {inventory_number} уже существует."
                 )
 
             try:
@@ -163,6 +154,15 @@ def transform_equipment(rows, db: Session):
 
             if acquisition_date > date.today():
                 raise ValueError("Дата приобретения не может быть в будущем.")
+
+            existing = db.query(Equipment).filter(
+                Equipment.inventory_number == inventory_number
+            ).first()
+
+            if existing:
+                raise ValueError(
+                    f"Техника с инвентарным номером {inventory_number} уже существует."
+                )
 
             model = db.get(EquipmentModels, model_id)
             status = db.get(EquipmentStatuses, status_id)

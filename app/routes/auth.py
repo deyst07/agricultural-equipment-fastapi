@@ -72,6 +72,8 @@ def register(
         error = "Имя от 3 до 30 символов: буквы, цифры, точка, дефис и подчёркивание"
     elif len(password) < 6:
         error = "Пароль должен быть не короче 6 символов"
+    elif len(password) > 128:
+        error = "Пароль не должен превышать 128 символов"
     elif password != password_repeat:
         error = "Пароли не совпадают"
 

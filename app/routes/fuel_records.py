@@ -2,7 +2,7 @@ import math
 from datetime import date, datetime, time, timedelta
 from typing import Annotated
 
-from fastapi import Depends, Query
+from fastapi import Depends, HTTPException, Query
 from fastapi.requests import Request
 from fastapi.responses import HTMLResponse
 from fastapi.routing import APIRouter
@@ -27,15 +27,21 @@ def fuel_records(
     user: Annotated[Users, Depends(get_required_user)],
     page: Annotated[int, Query(ge=1)] = 1,
     limit: Annotated[int, Query(ge=1, le=100)] = 20,
-    search: Annotated[str | None, Query()] = None,
+    search: Annotated[str | None, Query(max_length=50)] = None,
     date_from: Annotated[str | None, Query()] = None,
     date_to: Annotated[str | None, Query()] = None,
     sort: Annotated[str, Query(pattern="^(newest|oldest)$")] = "newest",
 ):
     offset = (page - 1) * limit
 
-    parsed_date_from = date.fromisoformat(date_from) if date_from else None
-    parsed_date_to = date.fromisoformat(date_to) if date_to else None
+    try:
+        parsed_date_from = date.fromisoformat(date_from) if date_from else None
+        parsed_date_to = date.fromisoformat(date_to) if date_to else None
+    except ValueError:
+        raise HTTPException(
+            status_code=422,
+            detail="Некорректный формат даты."
+        )
 
     stmt = (
         select(FuelRecords)
@@ -50,6 +56,12 @@ def fuel_records(
         .offset(offset)
         .limit(limit)
     )
+
+    if parsed_date_from and parsed_date_to and parsed_date_from > parsed_date_to:
+        raise HTTPException(
+            status_code=422,
+            detail="Начальная дата не может быть позже конечной."
+        )
 
     conditions =[]
 

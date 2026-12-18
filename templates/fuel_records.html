@@ -1,145 +1,80 @@
-
 {% extends "base.html" %}
 
-{% block title %}
-    Журнал заправок
-{% endblock %}
+{% block title %}Заправки{% endblock %}
 
 {% block content %}
+<h1>Журнал заправок</h1>
 
-<div class="container">
-
-    <h1>Журнал заправок</h1>
-
-    <p>История заправок сельскохозяйственной техники</p>
-
-    <form method="get" action="/fuel-records" class="filter-form">
-
-        <input
-            type="text"
-            name="search"
-            placeholder="Инвентарный номер"
-            value="{{ search }}"
-        >
-
-        <label>
-            С:
-            <input
-                type="date"
-                name="date_from"
-                value="{{ date_from or '' }}"
-            >
-        </label>
-
-        <label>
-            По:
-            <input
-                type="date"
-                name="date_to"
-                value="{{ date_to or '' }}"
-            >
-        </label>
-
-        <select name="sort">
-            <option value="newest" {% if sort == "newest" %}selected{% endif %}>
-                Сначала новые
-            </option>
-            <option value="oldest" {% if sort == "oldest" %}selected{% endif %}>
-                Сначала старые
-            </option>
-        </select>
-
+<div class="box">
+    <form class="inline" method="get" action="/fuel-records">
+        <div>
+            <label for="search">Инвентарный номер</label>
+            <input type="text" id="search" name="search" value="{{ search }}">
+        </div>
+        <div>
+            <label for="date_from">С даты</label>
+            <input type="date" id="date_from" name="date_from" value="{{ date_from }}">
+        </div>
+        <div>
+            <label for="date_to">По дату</label>
+            <input type="date" id="date_to" name="date_to" value="{{ date_to }}">
+        </div>
+        <div>
+            <label for="sort">Сортировка</label>
+            <select id="sort" name="sort">
+                <option value="newest" {% if sort == "newest" %}selected{% endif %}>Сначала новые</option>
+                <option value="oldest" {% if sort == "oldest" %}selected{% endif %}>Сначала старые</option>
+            </select>
+        </div>
         <button type="submit">Применить</button>
-
-        <a href="/fuel-records">Сбросить</a>
-
+        <a class="btn btn-light" href="/fuel-records">Сбросить</a>
     </form>
-
-    <div class="table-container">
-        <table>
-            <thead>
-                <tr>
-                    <th>Дата и время</th>
-                    <th>Инвентарный номер</th>
-                    <th>Модель техники</th>
-                    <th>Сотрудник</th>
-                    <th>Топливо</th>
-                    <th>Объём, л</th>
-                    <th>Цена за литр</th>
-                    <th>Сумма</th>
-                </tr>
-            </thead>
-
-            <tbody>
-                {% for record in data %}
-                    <tr>
-                        <td>
-                            {{ record.fueled_at.strftime('%d.%m.%Y %H:%M') }}
-                        </td>
-
-                        <td>
-                            <a href="/equipments/{{ record.equipment.equipment_id }}">
-                                {{ record.equipment.inventory_number }}
-                            </a>
-                        </td>
-
-                        <td>
-                            {{ record.equipment.model.manufacturer.name }}
-                            {{ record.equipment.model.model_name }}
-                        </td>
-
-                        <td>
-                            {{ record.employee.last_name }}
-                            {{ record.employee.first_name }}
-                        </td>
-
-                        <td>
-                            {{ record.fuel_type.name }}
-                        </td>
-
-                        <td>
-                            {{ record.volume_liters }}
-                        </td>
-
-                        <td>
-                            {{ record.price_per_liter }} ₽
-                        </td>
-
-                        <td>
-                            {{ (record.volume_liters * record.price_per_liter)|round(2) }} ₽
-                        </td>
-                    </tr>
-                {% else %}
-                    <tr>
-                        <td colspan="8">
-                            Записи о заправках отсутствуют.
-                        </td>
-                    </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-        <div class="pagination">
-
-            {% if page > 1 %}
-                <a href="/fuel-records?page={{ page - 1 }}&search={{ search }}&date_from={{ date_from or '' }}&date_to={{ date_to or '' }}&sort={{ sort }}">
-                    ← Назад
-                </a>
-            {% endif %}
-
-            <span>Страница {{ page }} из {{ total_pages }}</span>
-
-            {% if page < total_pages %}
-                <a href="/fuel-records?page={{ page + 1 }}&search={{ search }}&date_from={{ date_from or '' }}&date_to={{ date_to or '' }}&sort={{ sort }}">
-                    Далее →
-                </a>
-            {% endif %}
-
-        </div>
-        <div class="back-link">
-            <a href="/home">← На главную</a>
-        </div>
-    </div>
-
 </div>
 
+<p>Всего записей: {{ total_count }}</p>
+
+<table>
+    <tr>
+        <th>Дата</th>
+        <th>Инв. номер</th>
+        <th>Сотрудник</th>
+        <th>Топливо</th>
+        <th>Литры</th>
+        <th>Цена за литр</th>
+        <th>Сумма</th>
+    </tr>
+    {% for r in data %}
+    <tr>
+        <td>{{ r.fueled_at.strftime('%d.%m.%Y %H:%M') }}</td>
+        <td><a href="/equipments/{{ r.equipment.equipment_id }}">{{ r.equipment.inventory_number }}</a></td>
+        <td>{{ r.employee.last_name }} {{ r.employee.first_name }}</td>
+        <td>{{ r.fuel_type.name }}</td>
+        <td>{{ r.volume_liters }}</td>
+        <td>{{ r.price_per_liter }}</td>
+        <td>{{ (r.volume_liters * r.price_per_liter)|round(2) }}</td>
+    </tr>
+    {% else %}
+    <tr>
+        <td colspan="7">Записей не найдено.</td>
+    </tr>
+    {% endfor %}
+</table>
+
+{# Ссылки пагинации сохраняют фильтры #}
+{% set filters = "&search=" ~ (search|urlencode) ~ "&date_from=" ~ date_from ~ "&date_to=" ~ date_to ~ "&sort=" ~ sort %}
+<div class="pages">
+    {% if page > 1 %}
+        <a class="btn btn-light" href="/fuel-records?page={{ page - 1 }}{{ filters }}">← Назад</a>
+    {% else %}
+        <span></span>
+    {% endif %}
+
+    <span>Страница {{ page }} из {{ total_pages }}</span>
+
+    {% if page < total_pages %}
+        <a class="btn btn-light" href="/fuel-records?page={{ page + 1 }}{{ filters }}">Вперёд →</a>
+    {% else %}
+        <span></span>
+    {% endif %}
+</div>
 {% endblock %}

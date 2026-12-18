@@ -1,55 +1,53 @@
 {% extends "base.html" %}
 
+{% block title %}{{ equipment.inventory_number }}{% endblock %}
+
 {% block content %}
-    <head>
-        <title>Техника {{ equipment.equipment_id }}</title>
-    </head>
-    <body>
-        <h1>Инвентарный номер: {{ equipment.inventory_number }}</h1>
+<div class="top">
+    <h1>{{ equipment.inventory_number }}</h1>
+    <a class="btn btn-light" href="/equipments">← К списку</a>
+</div>
 
-        <p>Модель: {{ equipment.model.model_name }}</p>
-        <p>Статус: {{ equipment.status.name }}</p>
-        <p>Год производства: {{ equipment.year_of_manufacture }}</p>
-        <p>Дата приобретения: {{ equipment.acquisition_date }}</p>
-        <p>Моточасы: {{ equipment.engine_hours }}</p><br>
+<div class="box">
+    <p><b>Модель:</b> {{ equipment.model.manufacturer.name }} {{ equipment.model.model_name }}</p>
+    <p><b>Статус:</b> {{ equipment.status.name }}</p>
+    <p><b>Год выпуска:</b> {{ equipment.year_of_manufacture }}</p>
+    <p><b>Дата приобретения:</b> {{ equipment.acquisition_date.strftime('%d.%m.%Y') }}</p>
+    <p><b>Моточасы:</b> {{ equipment.engine_hours }}</p>
 
-        <h2>История рабочих заданий</h2>
+    {% if user.role == "admin" %}
+        <a class="btn" href="/equipments/{{ equipment.equipment_id }}/edit">Редактировать</a>
+        <form style="display:inline" method="post" action="/equipments/{{ equipment.equipment_id }}/delete"
+              onsubmit="return confirm('Удалить технику?')">
+            <button class="btn-red" type="submit">Удалить</button>
+        </form>
+    {% endif %}
+</div>
 
-        {% if equipment.assignment %}
-            <table border="1">
-                <tr>
-                    <th>ID задания</th>
-                    <th>Поле</th>
-                    <th>Вид работ</th>
-                    <th>Сотрудник</th>
-                    <th>Статус</th>
-                    <th>План (начало — конец)</th>
-                    <th>Факт (начало — конец)</th>
-                </tr>
-                {% for task in equipment.assignment %}
-                <tr>
-                    <td>{{ task.assignment_id }}</td>
-                    <td>{{ task.field.name }}</td>
-                    <td>{{ task.work_type.name }}</td>
-                    <td>{{ task.employee.last_name }} {{ task.employee.first_name }}</td>
-                    <td>{{ task.status.name }}</td>
-                    <td>{{ task.planned_start }} — {{ task.planned_end }}</td>
-                    <td>
-                        {% if task.actual_start %}
-                            {{ task.actual_start }} — {{ task.actual_end or "в процессе" }}
-                        {% else %}
-                            Не начато
-                        {% endif %}
-                    </td>
-                </tr>
-                {% endfor %}
-            </table>
-        {% else %}
-            <p>Для этой техники рабочих заданий пока нет.</p>
-        {% endif %}
-        <hr>
-            <span style="float: right">
-                <a href="/equipments">Вернуться назад к таблице</a>
-            </span>
-    </body>
+<h2>Рабочие задания</h2>
+
+<table>
+    <tr>
+        <th>Поле</th>
+        <th>Вид работ</th>
+        <th>Сотрудник</th>
+        <th>Статус</th>
+        <th>Начало (план)</th>
+        <th>Конец (план)</th>
+    </tr>
+    {% for task in equipment.assignment %}
+    <tr>
+        <td>{{ task.field.name }}</td>
+        <td>{{ task.work_type.name }}</td>
+        <td>{{ task.employee.last_name }} {{ task.employee.first_name }}</td>
+        <td>{{ task.status.name }}</td>
+        <td>{{ task.planned_start.strftime('%d.%m.%Y %H:%M') }}</td>
+        <td>{{ task.planned_end.strftime('%d.%m.%Y %H:%M') }}</td>
+    </tr>
+    {% else %}
+    <tr>
+        <td colspan="6">Рабочих заданий нет.</td>
+    </tr>
+    {% endfor %}
+</table>
 {% endblock %}

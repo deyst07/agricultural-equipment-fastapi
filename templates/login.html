@@ -1,12 +1,27 @@
-<h1>Login</h1>
+{% extends "base.html" %}
 
-{% if error  %}
-    <p class="error">{{ error }}</p>
-{% endif %}
+{% block title %}Вход{% endblock %}
 
-<form method="post" action="/api/login">
-    <label> Username: <input type="text" name="username"></label><br><br>
-    <label> Password: <input type="password" name="password"></label><br><br>
-    <button type="submit">Sign in</button>
-</form>
-<a href="/register"><button type="submit">reg</button></a>
+{% block content %}
+<div class="box narrow">
+    <h1>Вход</h1>
+
+    {% if error %}
+        <div class="message error">Неверное имя пользователя или пароль.</div>
+    {% endif %}
+
+    <form method="post" action="/api/login">
+        <label for="username">Имя пользователя</label>
+        <input type="text" id="username" name="username" required>
+
+        <label for="password">Пароль</label>
+        <input type="password" id="password" name="password" required>
+
+        <div class="actions">
+            <button type="submit">Войти</button>
+        </div>
+    </form>
+
+    <p>Нет аккаунта? <a href="/register">Зарегистрироваться</a></p>
+</div>
+{% endblock %}

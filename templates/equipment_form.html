@@ -1,134 +1,65 @@
 {% extends "base.html" %}
 
-{% block title %}
-    {% if equipment %}Редактирование техники{% else %}Добавление техники{% endif %}
-{% endblock %}
+{% block title %}{% if equipment %}Редактирование{% else %}Добавление{% endif %} техники{% endblock %}
 
 {% block content %}
-<div class="container">
-    <h1>
-        {% if equipment %}
-            Редактирование техники
-        {% else %}
-            Добавление техники
-        {% endif %}
-    </h1>
+<h1>{% if equipment %}Редактирование техники{% else %}Новая техника{% endif %}</h1>
 
-    <form method="post" action="{{ action }}">
-
+<div class="box narrow">
     {% if general_error %}
-        <p class="error-message">{{ general_error }}</p>
+        <div class="message error">{{ general_error }}</div>
     {% endif %}
 
-        <div class="form-group">
-            <label for="inventory_number">Инвентарный номер</label>
-            <input
-                type="text"
-                id="inventory_number"
-                name="inventory_number"
-                maxlength="50"
-                required
-                value="{{ form_data.get('inventory_number', equipment.inventory_number if equipment else '') }}"
-            >
+    {# Значения полей: если форма отправлялась (с ошибкой) - берём их, иначе данные техники #}
+    <form method="post" action="{{ action }}">
+        <label for="inventory_number">Инвентарный номер</label>
+        <input type="text" id="inventory_number" name="inventory_number" maxlength="50" required
+               value="{{ form_data.get('inventory_number', equipment.inventory_number if equipment else '') }}">
+        {% if errors.inventory_number %}<p class="field-error">{{ errors.inventory_number }}</p>{% endif %}
 
-            {% if errors.get('inventory_number') %}
-                <p class="error-message">{{ errors.get('inventory_number') }}</p>
-            {% endif %}
+        <label for="model_id">Модель</label>
+        <select id="model_id" name="model_id" required>
+            <option value="">Выберите модель</option>
+            {% for m in models %}
+                <option value="{{ m.model_id }}"
+                    {% if form_data.get('model_id', equipment.model_id if equipment else '')|string == m.model_id|string %}selected{% endif %}>
+                    {{ m.manufacturer.name }} — {{ m.model_name }}
+                </option>
+            {% endfor %}
+        </select>
+        {% if errors.model_id %}<p class="field-error">{{ errors.model_id }}</p>{% endif %}
+
+        <label for="status_id">Статус</label>
+        <select id="status_id" name="status_id" required>
+            <option value="">Выберите статус</option>
+            {% for s in statuses %}
+                <option value="{{ s.status_id }}"
+                    {% if form_data.get('status_id', equipment.status_id if equipment else '')|string == s.status_id|string %}selected{% endif %}>
+                    {{ s.name }}
+                </option>
+            {% endfor %}
+        </select>
+        {% if errors.status_id %}<p class="field-error">{{ errors.status_id }}</p>{% endif %}
+
+        <label for="year_of_manufacture">Год выпуска</label>
+        <input type="number" id="year_of_manufacture" name="year_of_manufacture" min="1950" max="{{ current_year }}" required
+               value="{{ form_data.get('year_of_manufacture', equipment.year_of_manufacture if equipment else '') }}">
+        {% if errors.year_of_manufacture %}<p class="field-error">{{ errors.year_of_manufacture }}</p>{% endif %}
+
+        <label for="acquisition_date">Дата приобретения</label>
+        <input type="date" id="acquisition_date" name="acquisition_date" required
+               value="{{ form_data.get('acquisition_date', equipment.acquisition_date if equipment else '') }}">
+        {% if errors.acquisition_date %}<p class="field-error">{{ errors.acquisition_date }}</p>{% endif %}
+
+        <label for="engine_hours">Моточасы</label>
+        <input type="number" id="engine_hours" name="engine_hours" min="0" step="0.1" required
+               value="{{ form_data.get('engine_hours', equipment.engine_hours if equipment else '0') }}">
+        {% if errors.engine_hours %}<p class="field-error">{{ errors.engine_hours }}</p>{% endif %}
+
+        <div class="actions">
+            <button type="submit">Сохранить</button>
+            <a class="btn btn-light" href="/equipments">Отмена</a>
         </div>
-
-        <div class="form-group">
-            <label for="model_id">Модель техники</label>
-            <select id="model_id" name="model_id" required>
-                <option value="">Выберите модель</option>
-
-                {% for model in models %}
-                    <option
-                        value="{{ model.model_id }}"
-                        {% if form_data.get('model_id', equipment.model_id if equipment else '')|string == model.model_id|string %}selected{% endif %}
-                    >
-                        {{ model.manufacturer.name }} — {{ model.model_name }}
-                    </option>
-                {% endfor %}
-            </select>
-        </div>
-
-        <div class="form-group">
-            <label for="status_id">Статус</label>
-            <select id="status_id" name="status_id" required>
-                <option value="">Выберите статус</option>
-
-                {% for status in statuses %}
-                    <option
-                        value="{{ status.status_id }}"
-                        {% if form_data.get('status_id', equipment.status_id if equipment else '')|string == status.status_id|string %}selected{% endif %}
-                    >
-                        {{ status.name }}
-                    </option>
-                {% endfor %}
-            </select>
-        </div>
-
-        <div class="form-group">
-            <label for="year_of_manufacture">Год производства</label>
-            <input
-                type="number"
-                id="year_of_manufacture"
-                name="year_of_manufacture"
-                min="1950"
-                max="{{ current_year }}"
-                required
-                value="{{ form_data.get('year_of_manufacture', equipment.year_of_manufacture if equipment else '') }}"
-            >
-
-            {% if errors.get('year_of_manufacture') %}
-                <p class="error-message">{{ errors.get('year_of_manufacture') }}</p>
-            {% endif %}
-        </div>
-
-        <div class="form-group">
-            <label for="acquisition_date">Дата приобретения</label>
-            <input
-                type="date"
-                id="acquisition_date"
-                name="acquisition_date"
-                required
-                value="{{ form_data.get('acquisition_date', equipment.acquisition_date if equipment else '') }}"
-            >
-
-            {% if errors.get('acquisition_date') %}
-                <p class="error-message">{{ errors.get('acquisition_date') }}</p>
-            {% endif %}
-        </div>
-
-        <div class="form-group">
-            <label for="engine_hours">Моточасы</label>
-            <input
-                type="number"
-                id="engine_hours"
-                name="engine_hours"
-                min="0"
-                step="0.1"
-                required
-                value="{{ form_data.get('engine_hours', equipment.engine_hours if equipment else '0') }}"
-            >
-
-            {% if errors.get('engine_hours') %}
-                <p class="error-message">{{ errors.get('engine_hours') }}</p>
-            {% endif %}
-        </div>
-
-        <div class="form-actions">
-            <button type="submit">
-                {% if equipment %}
-                    Сохранить изменения
-                {% else %}
-                    Добавить технику
-                {% endif %}
-            </button>
-
-            <a href="/equipments">Отмена</a>
-        </div>
-
     </form>
 </div>
 {% endblock %}

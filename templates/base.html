@@ -2,52 +2,38 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <link rel="stylesheet" href="{{ url_for('static', path='/style.css') }}">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}Учёт сельхозтехники{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', path='/style.css') }}">
 </head>
 <body>
-    <nav>
-        <a href="/equipments">Техника</a>
+    <header>
+        <nav>
+            <a class="logo" href="/home">Агроучёт</a>
+            {% if user %}
+                <a href="/equipments">Техника</a>
+                <a href="/fuel-records">Заправки</a>
+                {% if user.role == "admin" %}
+                    <a href="/imports">Импорт</a>
+                {% endif %}
+            {% endif %}
+        </nav>
 
-        {% if user and user.role == "admin" %}
-            <a href="/equipments/new">Создать технику</a>
-        {% endif %}
-
-        <a href="/fuel-records">Заправки</a>
-
-        {% if user and user.role == "admin" %}
-            <a href="/imports">Импорт</a>
-        {% endif %}
-
-        {% if user and user.role == "admin" and is_equipment_detail|default(false) %}
-            <a href="/equipments/{{ equipment.equipment_id }}/edit">
-                Редактировать
-            </a>
-
-            <form
-                class="inline"
-                method="post"
-                action="/equipments/{{ equipment.equipment_id }}/delete"
-                onsubmit="return confirm('Вы действительно хотите удалить эту технику?')"
-            >
-                <button type="submit">Удалить</button>
-            </form>
-        {% endif %}
-
-        {% if user %}
-            <div class="user-info">
-                <span>Вы вошли как {{ user.username }}</span>
-                <form class="inline" method="post" action="/api/logout">
+        <div class="user-info">
+            {% if user %}
+                <span>{{ user.username }} ({{ user.role }})</span>
+                <form method="post" action="/api/logout">
                     <button type="submit">Выйти</button>
                 </form>
-            </div>
-        {% endif %}
-    </nav>
+            {% else %}
+                <a href="/login">Вход</a>
+                <a href="/register">Регистрация</a>
+            {% endif %}
+        </div>
+    </header>
 
-<main>
-    {% block content %} {% endblock %}
-</main>
-
+    <main>
+        {% block content %}{% endblock %}
+    </main>
 </body>
-
 </html>

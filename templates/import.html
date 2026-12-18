@@ -1,102 +1,65 @@
-
 {% extends "base.html" %}
 
+{% block title %}Импорт данных{% endblock %}
+
 {% block content %}
-<div class="page-container">
-    <h1>Импорт данных</h1>
+<h1>Импорт данных из CSV</h1>
 
-    <section class="form-container">
-        <h2>Импорт записей о заправках</h2>
-
-        <p>Загрузите CSV-файл с информацией о заправках техники.</p>
-
-        <form
-            action="/imports/fuel-records"
-            method="post"
-            enctype="multipart/form-data"
-        >
-            <div class="form-group">
-                <label for="fuel-file">CSV-файл:</label>
-                <input
-                    type="file"
-                    id="fuel-file"
-                    name="file"
-                    accept=".csv"
-                    required
-                >
+<div class="grid">
+    <div class="box">
+        <h2>Заправки</h2>
+        <form action="/imports/fuel-records" method="post" enctype="multipart/form-data" onsubmit="sendFile(event)">
+            <input type="file" name="file" accept=".csv" required>
+            <div class="actions">
+                <button type="submit">Загрузить</button>
             </div>
-
-            <button type="submit">Импортировать заправки</button>
         </form>
+        <div class="result"></div>
+    </div>
 
-        {% if result_fuel %}
-            <h3>Результат импорта заправок</h3>
-
-            <p>Файл: {{ filename_fuel }}</p>
-            <p>Всего строк: {{ result_fuel.extracted }}</p>
-            <p>Загружено: {{ result_fuel.loaded }}</p>
-            <p>Пропущено: {{ result_fuel.rejected }}</p>
-
-            {% if result_fuel.errors %}
-                <h4>Ошибки:</h4>
-                <ul>
-                    {% for error in result_fuel.errors %}
-                        <li>
-                            Строка {{ error.row }}: {{ error.message }}
-                        </li>
-                    {% endfor %}
-                </ul>
-            {% else %}
-                <p>Все записи успешно обработаны.</p>
-            {% endif %}
-        {% endif %}
-    </section>
-
-    <section class="form-container">
-        <h2>Импорт сельскохозяйственной техники</h2>
-
-        <p>Загрузите CSV-файл с информацией о технике.</p>
-
-        <form
-            action="/imports/equipment"
-            method="post"
-            enctype="multipart/form-data"
-        >
-            <div class="form-group">
-                <label for="equipment-file">CSV-файл:</label>
-                <input
-                    type="file"
-                    id="equipment-file"
-                    name="file"
-                    accept=".csv"
-                    required
-                >
+    <div class="box">
+        <h2>Техника</h2>
+        <form action="/imports/equipment" method="post" enctype="multipart/form-data" onsubmit="sendFile(event)">
+            <input type="file" name="file" accept=".csv" required>
+            <div class="actions">
+                <button type="submit">Загрузить</button>
             </div>
-
-            <button type="submit">Импортировать технику</button>
         </form>
-
-        {% if result_equipment %}
-            <h3>Результат импорта техники</h3>
-
-            <p>Файл: {{ filename_equipment }}</p>
-            <p>Всего строк: {{ result_equipment.extracted }}</p>
-            <p>Загружено: {{ result_equipment.loaded }}</p>
-            <p>Пропущено: {{ result_equipment.rejected }}</p>
-
-            {% if result_equipment.errors %}
-                <h4>Ошибки:</h4>
-                <ul>
-                    {% for error in result_equipment.errors %}
-                        <li>
-                            Строка {{ error.row }}: {{ error.message }}
-                        </li>
-                    {% endfor %}
-                </ul>
-            {% else %}
-                <p>Все записи успешно обработаны.</p>
-            {% endif %}
-        {% endif %}
-    </section>
+        <div class="result"></div>
+    </div>
 </div>
+
+<script>
+    async function sendFile(event) {
+        event.preventDefault();
+        const form = event.target;
+        const result = form.parentElement.querySelector(".result");
+
+        const response = await fetch(form.action, {
+            method: "POST",
+            body: new FormData(form),
+        });
+        const data = await response.json();
+
+        if (!response.ok) {
+            result.className = "result message error";
+            result.textContent = data.detail;
+            return;
+        }
+
+        result.className = "result message success";
+        result.textContent = "Файл " + data.filename + ": прочитано " + data.extracted +
+            ", загружено " + data.loaded + ", отклонено " + data.rejected + ".";
+
+        if (data.errors.length > 0) {
+            const list = document.createElement("ul");
+            for (const error of data.errors) {
+                const item = document.createElement("li");
+                item.textContent = "Строка " + error.row + ": " + error.message;
+                list.appendChild(item);
+            }
+            result.appendChild(list);
+        }
+    }
+</script>
 {% endblock %}
